@@ -134,7 +134,7 @@ export default async function Home({
                 return <TokenMovieCard key={movie.id} movie={movie} isAdmin={isAdmin} statusLabel={s.label} badgeStatus={s.status} />;
               }
               return (
-                <div key={movie.id} className="relative group h-[104px] rounded-2xl2 bg-surface overflow-hidden shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] active:scale-[0.99] transition-transform">
+                <div key={movie.id} className="relative group h-[104px] rounded-2xl bg-surface overflow-hidden shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] active:scale-[0.99] transition-transform">
                   <Link href={`/movies/${movie.id}`} className="absolute inset-0 flex items-stretch text-ink">
                     <div className="relative w-[76px] flex-shrink-0 m-2.5 rounded-xl overflow-hidden bg-surface-raised shadow-lg">
                       {movie.poster_url ? (
@@ -162,7 +162,7 @@ export default async function Home({
 
             {/* Wishlist */}
             {wishlistItems.map((item) => (
-              <div key={item.id} className="relative group h-[104px] rounded-2xl2 bg-surface overflow-hidden shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] active:scale-[0.99] transition-transform">
+              <div key={item.id} className="relative group h-[104px] rounded-2xl bg-surface overflow-hidden shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] active:scale-[0.99] transition-transform">
                 <Link href={`/movies/new?tmdbId=${item.tmdb_id}&wishlistId=${item.id}`} className="absolute inset-0 flex items-stretch text-ink">
                   <div className="relative w-[76px] flex-shrink-0 m-2.5 rounded-xl overflow-hidden bg-surface-raised shadow-lg">
                     {item.poster_url ? (
