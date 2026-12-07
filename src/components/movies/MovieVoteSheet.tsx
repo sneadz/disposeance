@@ -99,13 +99,13 @@ export default function MovieVoteSheet({
         <Badge status={s.status} className="self-start">{s.label}</Badge>
         <h3 className="font-bold text-base text-ink leading-snug line-clamp-2 pr-6">{movie.title}</h3>
         <p className="text-xs flex items-center gap-1">
-          {hasVoted
-            ? <span className="text-accent flex items-center gap-1"><Check className="w-3 h-3" />Voté</span>
-            : movie.status === 'closed'
-              ? <span className="text-ink-faint">Voir la séance →</span>
-              : !isParticipant
-                ? <span className="text-ink-faint">Voir les votes</span>
-                : null
+          {movie.status === 'closed'
+            ? <span className="text-ink-faint">Voir la séance →</span>
+            : hasVoted
+              ? <span className="text-success flex items-center gap-1"><Check className="w-3 h-3" />Voté</span>
+              : isParticipant
+                ? <span className="text-accent">Vote en attente</span>
+                : <span className="text-ink-faint">Voir les votes</span>
           }
         </p>
       </div>
