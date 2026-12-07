@@ -27,6 +27,7 @@
 - [x] Upload photo de profil : direct navigateur → Supabase Storage bucket `avatars` (contourne la limite 1MB des server actions), conversion canvas + fallback `heic-to` pour les photos iPhone HEIC
 - [x] Top 4 films façon Letterboxd : 4 slots en ligne, recherche TMDB en modal, drag-and-drop (@dnd-kit, `touch-action: none` pour le mobile), table `profile_top_films`
 - [x] Logo de marque = `favicon.png` dans navbar + login ; fond dark sur html/body + theme-color pour les safe areas iOS
+- [x] Notation des séances : carte « Comment c'était ? » sur l'accueil (demi-étoiles + bouton Valider, tap hors carte = reset), grille 3 colonnes par mois sur les profils + bottom sheet (Framer Motion, drag pour fermer), note modifiable sur son profil, admin peut annuler la notation d'une séance pour tout le monde. Table `movie_ratings` (instantané titre/affiche/date, `movie_id` sans FK car les films sont supprimés après coup) + `movies.rating_cancelled_at`
 
 ## Décisions techniques finales
 - Multi-films via routes dynamiques `/movies/[id]`.

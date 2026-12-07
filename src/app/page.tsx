@@ -12,6 +12,8 @@ import { getPosterUrl } from "@/lib/tmdb/api";
 import { getTokenAvailability } from "@/lib/token";
 import TokenFab from "@/components/movies/TokenFab";
 import TokenMovieCard from "@/components/movies/TokenMovieCard";
+import PendingRatings from "@/components/ratings/PendingRatings";
+import { getPendingRatings } from "@/lib/ratings";
 
 const STATUS = {
   picking_days:  { label: "Vote des jours",    status: "pending" as const },
@@ -32,6 +34,9 @@ export default async function Home({
   const { all } = await searchParams;
   const showAll = all === "true";
 
+  // Séances à noter : requête indépendante, lancée en parallèle du chargement existant
+  const pendingRatingsPromise = getPendingRatings(supabase, user.id);
+
   const moviesQuery = supabase
     .from("movies")
     .select("id, title, poster_url, status, token_owner_id")
@@ -47,6 +52,8 @@ export default async function Home({
   const isAdmin = profile?.is_admin ?? false;
   const pseudo = profile?.pseudo ?? "?";
   const avatarUrl = profile?.avatar_url ?? null;
+
+  const pendingRatings = await pendingRatingsPromise;
 
   const movieList = movies ?? [];
   const wishlistItems = wishlist ?? [];
@@ -91,6 +98,8 @@ export default async function Home({
             )}
           </div>
         </div>
+
+        <PendingRatings items={pendingRatings} isAdmin={isAdmin} />
 
         {/* Empty state */}
         {movieList.length === 0 && wishlistItems.length === 0 ? (
