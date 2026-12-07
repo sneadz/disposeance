@@ -97,7 +97,7 @@ export default function ShowtimesForm({
     setError(null)
     const result = await setShowtimesAction(movieId, entries)
     if (result?.error) { setError(result.error); setLoading(false) }
-    else router.push(`/movies/${movieId}`)
+    else router.push('/')
   }
 
   if (noVotes) {
