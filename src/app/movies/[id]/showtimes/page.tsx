@@ -41,14 +41,11 @@ export default async function SelectShowtimesPage({ params }: { params: Promise<
   return (
     <main className="min-h-screen bg-base text-ink">
       <header className="sticky top-0 z-10 bg-base/85 backdrop-blur-md shadow-[inset_0_-1px_0_rgba(255,255,255,0.07)] px-4 py-3">
-        <div className="max-w-2xl mx-auto flex items-center gap-3">
-          <Link href="/" className="p-1.5 -ml-1.5 flex items-center text-ink-muted active:text-ink transition-colors">
-            <ChevronLeft className="w-5 h-5" />
+        <div className="max-w-2xl mx-auto flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-1.5 text-ink-muted active:text-ink transition-colors">
+            <ChevronLeft className="w-5 h-5 flex-shrink-0" />
+            <span className="text-base font-semibold text-ink">Saisie des horaires</span>
           </Link>
-          <div>
-            <p className="text-base font-semibold leading-none">Saisie des horaires</p>
-            <p className="text-xs text-ink-muted mt-0.5">{movie.title}</p>
-          </div>
         </div>
       </header>
 
