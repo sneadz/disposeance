@@ -12,6 +12,8 @@ import { getPosterUrl } from "@/lib/tmdb/api";
 import { getTokenAvailability } from "@/lib/token";
 import TokenFab from "@/components/movies/TokenFab";
 import TokenMovieCard from "@/components/movies/TokenMovieCard";
+import PendingRatings from "@/components/ratings/PendingRatings";
+import { getPendingRatings } from "@/lib/ratings";
 
 const STATUS = {
   picking_days:  { label: "Vote des jours",    status: "pending" as const },
@@ -32,6 +34,9 @@ export default async function Home({
   const { all } = await searchParams;
   const showAll = all === "true";
 
+  // Séances à noter : requête indépendante, lancée en parallèle du chargement existant
+  const pendingRatingsPromise = getPendingRatings(supabase, user.id);
+
   const moviesQuery = supabase
     .from("movies")
     .select("id, title, poster_url, status, token_owner_id")
@@ -47,6 +52,8 @@ export default async function Home({
   const isAdmin = profile?.is_admin ?? false;
   const pseudo = profile?.pseudo ?? "?";
   const avatarUrl = profile?.avatar_url ?? null;
+
+  const pendingRatings = await pendingRatingsPromise;
 
   const movieList = movies ?? [];
   const wishlistItems = wishlist ?? [];
@@ -92,6 +99,8 @@ export default async function Home({
           </div>
         </div>
 
+        <PendingRatings items={pendingRatings} isAdmin={isAdmin} />
+
         {/* Empty state */}
         {movieList.length === 0 && wishlistItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 space-y-5 text-center">
@@ -125,7 +134,7 @@ export default async function Home({
                 return <TokenMovieCard key={movie.id} movie={movie} isAdmin={isAdmin} statusLabel={s.label} badgeStatus={s.status} />;
               }
               return (
-                <div key={movie.id} className="relative group h-[104px] rounded-2xl2 bg-surface overflow-hidden shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] active:scale-[0.99] transition-transform">
+                <div key={movie.id} className="relative group h-[104px] rounded-2xl bg-surface overflow-hidden shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] active:scale-[0.99] transition-transform">
                   <Link href={`/movies/${movie.id}`} className="absolute inset-0 flex items-stretch text-ink">
                     <div className="relative w-[76px] flex-shrink-0 m-2.5 rounded-xl overflow-hidden bg-surface-raised shadow-lg">
                       {movie.poster_url ? (
@@ -153,7 +162,7 @@ export default async function Home({
 
             {/* Wishlist */}
             {wishlistItems.map((item) => (
-              <div key={item.id} className="relative group h-[104px] rounded-2xl2 bg-surface overflow-hidden shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] active:scale-[0.99] transition-transform">
+              <div key={item.id} className="relative group h-[104px] rounded-2xl bg-surface overflow-hidden shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] active:scale-[0.99] transition-transform">
                 <Link href={`/movies/new?tmdbId=${item.tmdb_id}&wishlistId=${item.id}`} className="absolute inset-0 flex items-stretch text-ink">
                   <div className="relative w-[76px] flex-shrink-0 m-2.5 rounded-xl overflow-hidden bg-surface-raised shadow-lg">
                     {item.poster_url ? (

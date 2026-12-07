@@ -19,7 +19,7 @@ export default function TokenMovieCard({
 }) {
   return (
     <div
-      className="relative h-[104px] rounded-2xl2 overflow-hidden active:scale-[0.99] transition-transform"
+      className="relative h-[104px] rounded-2xl overflow-hidden active:scale-[0.99] transition-transform"
       style={{
         background: 'linear-gradient(160deg,#2b230f,#1d1a12)',
         boxShadow:

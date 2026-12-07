@@ -70,7 +70,7 @@ export default async function MoviePage({ params }: { params: Promise<{ id: stri
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
         {/* Hero — masqué sur la page de confirmation (doublon avec la ShareCard) */}
         {movie.status !== "closed" && (
-          <div className="relative h-52 rounded-2xl2 overflow-hidden bg-surface">
+          <div className="relative h-52 rounded-2xl overflow-hidden bg-surface">
             {movie.poster_url ? (
               <>
                 <Image
@@ -113,7 +113,7 @@ export default async function MoviePage({ params }: { params: Promise<{ id: stri
 
         {/* Voting / Summary */}
         {(movie.status === "picking_days" || movie.status === "picking_times") && (
-          <div className="bg-surface-fill shadow-card rounded-2xl2 p-5">
+          <div className="bg-surface-fill shadow-card rounded-2xl p-5">
             {movie.status === "picking_days" && (
               <DayVoting movieId={movie.id} userId={user.id} isAdmin={isAdmin} participantCount={participantCount} isParticipant={isParticipant} />
             )}

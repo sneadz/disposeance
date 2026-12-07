@@ -3,6 +3,8 @@ import { redirect, notFound } from 'next/navigation'
 import Header from '@/components/ui/Header'
 import Image from 'next/image'
 import Top4Grid, { type TopFilm } from '@/components/profile/Top4Grid'
+import RatedGrid from '@/components/ratings/RatedGrid'
+import { getProfileRatings } from '@/lib/ratings'
 
 export default async function OtherProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -11,6 +13,8 @@ export default async function OtherProfilePage({ params }: { params: Promise<{ i
   if (error || !user) redirect('/login')
 
   if (id === user.id) redirect('/profile')
+
+  const ratingsPromise = getProfileRatings(supabase, id, user.id)
 
   const [{ data: selfProfile }, { data: profile }, { data: topFilms }] = await Promise.all([
     supabase.from('profiles').select('pseudo, avatar_url').eq('id', user.id).single(),
@@ -21,6 +25,7 @@ export default async function OtherProfilePage({ params }: { params: Promise<{ i
   if (!profile) notFound()
 
   const films = (topFilms ?? []) as TopFilm[]
+  const ratings = await ratingsPromise
 
   return (
     <main className="min-h-screen bg-base text-ink">
@@ -47,6 +52,14 @@ export default async function OtherProfilePage({ params }: { params: Promise<{ i
           <h2 className="text-xs font-semibold text-ink-muted uppercase tracking-wider">Top 4 films</h2>
           <Top4Grid films={films} editable={false} />
         </div>
+
+        <RatedGrid
+          items={ratings}
+          profileId={id}
+          viewerId={user.id}
+          ownerLabel={`Note de ${profile.pseudo}`}
+          isOwn={false}
+        />
       </div>
     </main>
   )

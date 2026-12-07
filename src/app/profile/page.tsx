@@ -5,11 +5,15 @@ import AvatarUpload from '@/components/profile/AvatarUpload'
 import Top4Grid, { type TopFilm } from '@/components/profile/Top4Grid'
 import Button from '@/components/ui/Button'
 import { Users } from 'lucide-react'
+import RatedGrid from '@/components/ratings/RatedGrid'
+import { getProfileRatings } from '@/lib/ratings'
 
 export default async function ProfilePage() {
   const supabase = await createClient()
   const { data: { user }, error } = await supabase.auth.getUser()
   if (error || !user) redirect('/login')
+
+  const ratingsPromise = getProfileRatings(supabase, user.id, user.id)
 
   const [{ data: profile }, { data: topFilms }] = await Promise.all([
     supabase.from('profiles').select('pseudo, avatar_url').eq('id', user.id).single(),
@@ -19,6 +23,7 @@ export default async function ProfilePage() {
   const pseudo = profile?.pseudo ?? '?'
   const avatarUrl = profile?.avatar_url ?? null
   const films = (topFilms ?? []) as TopFilm[]
+  const ratings = await ratingsPromise
 
   return (
     <main className="min-h-screen bg-base text-ink">
@@ -39,6 +44,8 @@ export default async function ProfilePage() {
           <h2 className="text-xs font-semibold text-ink-muted uppercase tracking-wider">Top 4 films</h2>
           <Top4Grid films={films} editable={true} />
         </div>
+
+        <RatedGrid items={ratings} profileId={user.id} viewerId={user.id} ownerLabel="Ma note" isOwn />
       </div>
     </main>
   )
