@@ -26,8 +26,8 @@ export async function resetMovieAction(movieId: string) {
   // Remettre le film en picking_days
   await supabase.from('movies').update({ status: 'picking_days', final_showtime_id: null }).eq('id', movieId)
 
-  revalidatePath(`/movies/${movieId}`)
-  redirect(`/movies/${movieId}`)
+  revalidatePath('/')
+  redirect('/')
 }
 
 export async function deleteMovieAction(movieId: string) {
