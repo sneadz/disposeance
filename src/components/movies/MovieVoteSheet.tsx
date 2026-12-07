@@ -98,14 +98,14 @@ export default function MovieVoteSheet({
       <div className="relative flex flex-col justify-center gap-1.5 px-3.5 py-3 flex-grow min-w-0">
         <Badge status={s.status} className="self-start">{s.label}</Badge>
         <h3 className="font-bold text-base text-ink leading-snug line-clamp-2 pr-6">{movie.title}</h3>
-        <p className={`text-xs flex items-center gap-1 transition-colors ${hasVoted ? 'text-accent' : 'text-ink-faint'}`}>
+        <p className="text-xs flex items-center gap-1">
           {hasVoted
-            ? <><Check className="w-3 h-3" />Voté</>
+            ? <span className="text-accent flex items-center gap-1"><Check className="w-3 h-3" />Voté</span>
             : movie.status === 'closed'
-              ? 'Voir la séance →'
-              : isParticipant
-                ? 'Voter →'
-                : 'Voir les votes →'
+              ? <span className="text-ink-faint">Voir la séance →</span>
+              : !isParticipant
+                ? <span className="text-ink-faint">Voir les votes</span>
+                : null
           }
         </p>
       </div>
