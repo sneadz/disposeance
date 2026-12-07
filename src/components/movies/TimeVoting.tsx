@@ -18,6 +18,7 @@ interface TimeVotingProps {
   isAdmin: boolean
   participantCount: number
   isParticipant: boolean
+  onVoteConfirmed?: () => void
 }
 
 interface Showtime {
@@ -40,7 +41,7 @@ function formatShowtime(datetimeStr: string): { timeLabel: string; dateLabel: st
   }
 }
 
-export default function TimeVoting({ movieId, userId, isAdmin, participantCount, isParticipant }: TimeVotingProps) {
+export default function TimeVoting({ movieId, userId, isAdmin, participantCount, isParticipant, onVoteConfirmed }: TimeVotingProps) {
   const router = useRouter()
   const [showtimes, setShowtimes] = useState<Showtime[]>([])
   const [loading, setLoading] = useState(true)
@@ -52,7 +53,7 @@ export default function TimeVoting({ movieId, userId, isAdmin, participantCount,
   const [copied, setCopied] = useState(false)
 
   const handleCopyLink = () => {
-    const text = `Vote pour les horaires ici 👉 ${window.location.href}`
+    const text = `Vote pour les horaires ici 👉 ${window.location.origin}/movies/${movieId}`
     navigator.clipboard.writeText(text)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
@@ -129,6 +130,7 @@ export default function TimeVoting({ movieId, userId, isAdmin, participantCount,
       setError('Erreur lors de la confirmation, réessaie.')
     } else {
       setConfirmed(true)
+      onVoteConfirmed?.()
       setShowtimes(prev => prev.map(st => {
         const wasVoted = st.userVoted
         const isNowVoted = pending.has(st.id)

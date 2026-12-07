@@ -2,8 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
-import DeleteMovieButton from "@/components/movies/DeleteMovieButton";
 import SeancesToggle from "@/components/movies/SeancesToggle";
+import MovieVoteSheet from "@/components/movies/MovieVoteSheet";
+import DeleteMovieButton from "@/components/movies/DeleteMovieButton";
 import Header from "@/components/ui/Header";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -39,7 +40,7 @@ export default async function Home({
 
   const moviesQuery = supabase
     .from("movies")
-    .select("id, title, poster_url, status, token_owner_id")
+    .select("id, title, poster_url, status, token_owner_id, participant_ids")
     .order("created_at", { ascending: false });
 
   const [{ data: profile }, tokenAvailable, { data: movies }, { data: wishlist }] = await Promise.all([
@@ -134,29 +135,7 @@ export default async function Home({
                 return <TokenMovieCard key={movie.id} movie={movie} isAdmin={isAdmin} statusLabel={s.label} badgeStatus={s.status} />;
               }
               return (
-                <div key={movie.id} className="relative group h-[104px] rounded-2xl bg-surface overflow-hidden shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] active:scale-[0.99] transition-transform">
-                  <Link href={`/movies/${movie.id}`} className="absolute inset-0 flex items-stretch text-ink">
-                    <div className="relative w-[76px] flex-shrink-0 m-2.5 rounded-xl overflow-hidden bg-surface-raised shadow-lg">
-                      {movie.poster_url ? (
-                        <Image src={getPosterUrl(movie.poster_url, 'w200')!} alt={movie.title} fill sizes="76px" priority className="object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <Film className="w-6 h-6 text-ink-faint" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="relative flex flex-col justify-center gap-1.5 px-3.5 py-3 flex-grow min-w-0">
-                      <Badge status={s.status} className="self-start">{s.label}</Badge>
-                      <h3 className="font-bold text-base text-ink leading-snug line-clamp-2 pr-6">{movie.title}</h3>
-                      <p className="text-xs text-ink-faint">Voir les votes →</p>
-                    </div>
-                  </Link>
-                  {isAdmin && (
-                    <div className="absolute top-2.5 right-2.5 z-10">
-                      <DeleteMovieButton movieId={movie.id} movieTitle={movie.title} />
-                    </div>
-                  )}
-                </div>
+                <MovieVoteSheet key={movie.id} movie={movie} userId={user.id} isAdmin={isAdmin} />
               );
             })}
 

@@ -18,6 +18,7 @@ interface DayVotingProps {
   isAdmin: boolean
   participantCount: number
   isParticipant: boolean
+  onVoteConfirmed?: () => void
 }
 
 interface AvailableDay {
@@ -35,7 +36,7 @@ function formatDate(dateStr: string): string {
   return `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`
 }
 
-export default function DayVoting({ movieId, userId, isAdmin, participantCount, isParticipant }: DayVotingProps) {
+export default function DayVoting({ movieId, userId, isAdmin, participantCount, isParticipant, onVoteConfirmed }: DayVotingProps) {
   const router = useRouter()
   const [days, setDays] = useState<AvailableDay[]>([])
   const [loading, setLoading] = useState(true)
@@ -48,7 +49,7 @@ export default function DayVoting({ movieId, userId, isAdmin, participantCount, 
   const [copied, setCopied] = useState(false)
 
   const handleCopyLink = () => {
-    const text = `Vote pour les jours ici 👉 ${window.location.href}`
+    const text = `Vote pour les jours ici 👉 ${window.location.origin}/movies/${movieId}`
     navigator.clipboard.writeText(text)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
@@ -119,6 +120,7 @@ export default function DayVoting({ movieId, userId, isAdmin, participantCount, 
       setError('Erreur lors de la confirmation, réessaie.')
     } else {
       setConfirmed(true)
+      onVoteConfirmed?.()
       // Sync days immediately so confirmed view reflects the just-saved selection
       setDays(prev => prev.map(d => {
         const wasVoted = d.userVoted
