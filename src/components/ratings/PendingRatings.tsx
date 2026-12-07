@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Film, MoreHorizontal, RotateCcw, Users, CalendarX } from 'lucide-react'
 import Button from '@/components/ui/Button'
+import Badge from '@/components/ui/Badge'
 import BottomSheet from '@/components/ui/BottomSheet'
 import Toast, { type ToastMessage } from '@/components/ui/Toast'
 import StarInput from './StarInput'
@@ -107,9 +108,9 @@ export default function PendingRatings({ items, isAdmin }: { items: PendingRatin
 
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                     <div className={`flex flex-col gap-1 ${isAdmin ? 'pr-8' : ''}`}>
-                      <span className="self-start rounded-full bg-accent-soft px-2 py-0.5 font-label text-[11px] font-bold uppercase tracking-[0.06em] text-accent">
+                      <Badge status="pending" className="self-start">
                         À noter
-                      </span>
+                      </Badge>
                       <h3 className="truncate text-base font-bold leading-snug text-ink">{item.title}</h3>
                       <p className="truncate text-[13px] text-ink-muted">
                         {item.dateLabel}
@@ -178,9 +179,7 @@ export default function PendingRatings({ items, isAdmin }: { items: PendingRatin
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-danger-deep text-danger-fg">
                 <CalendarX className="h-[22px] w-[22px]" strokeWidth={1.5} />
               </span>
-              <span className="rounded-full bg-accent-soft px-2 py-0.5 font-label text-[11px] font-bold uppercase tracking-[0.06em] text-accent">
-                Admin
-              </span>
+              <Badge status="pending">Admin</Badge>
             </div>
             <div className="space-y-2">
               <h2 id="cancel-rating-title" className="font-display text-[26px] uppercase leading-[1.05]">
