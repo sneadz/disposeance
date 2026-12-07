@@ -16,7 +16,7 @@ interface Props {
 
 export default function MovieProposalActions({ title, overview, posterPath, releaseYear, releaseDate, trailerKey }: Props) {
   const [copied, setCopied] = useState(false)
-  const [shareHint, setShareHint] = useState(false)
+  const [shareStep, setShareStep] = useState<'idle' | 'loading' | 'image' | 'done'>('idle')
   const [expanded, setExpanded] = useState(false)
 
   const buildMessage = () => {
@@ -33,26 +33,39 @@ export default function MovieProposalActions({ title, overview, posterPath, rele
   }
 
   const handleShare = async () => {
-    if (!posterPath) return
+    if (!posterPath || shareStep !== 'idle') return
+    setShareStep('loading')
 
-    await navigator.clipboard.writeText(buildMessage())
-    setShareHint(true)
-    setTimeout(() => setShareHint(false), 6000)
+    // Étape 1 : partager le texte
+    try {
+      await navigator.share({ text: buildMessage() })
+    } catch {
+      // Annulé ou non supporté — fallback clipboard
+      await navigator.clipboard.writeText(buildMessage())
+      setShareStep('idle')
+      return
+    }
 
-    const posterUrl = getPosterUrl(posterPath, 'w500')!
-    const proxyUrl = `/api/image-proxy?url=${encodeURIComponent(posterUrl)}`
-    const response = await fetch(proxyUrl)
-    const blob = await response.blob()
-    const file = new File([blob], `${title}.jpg`, { type: blob.type })
+    // Étape 2 : partager l'affiche (share sheet s'ouvre automatiquement)
+    setShareStep('image')
+    try {
+      const proxyUrl = `/api/image-proxy?url=${encodeURIComponent(getPosterUrl(posterPath, 'w500')!)}`
+      const blob = await (await fetch(proxyUrl)).blob()
+      const file = new File([blob], `${title}.jpg`, { type: blob.type })
 
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title })
-    } else {
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(blob)
-      a.download = `${title}.jpg`
-      a.click()
-      URL.revokeObjectURL(a.href)
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title })
+      } else {
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(blob)
+        a.download = `${title}.jpg`
+        a.click()
+        URL.revokeObjectURL(a.href)
+      }
+      setShareStep('done')
+      setTimeout(() => setShareStep('idle'), 3000)
+    } catch {
+      setShareStep('idle')
     }
   }
 
@@ -110,17 +123,21 @@ export default function MovieProposalActions({ title, overview, posterPath, rele
         {posterPath && (
           <button
             onClick={handleShare}
-            className="flex items-center justify-center gap-2 bg-accent-fill text-accent-fg py-4 rounded-2xl font-bold text-sm shadow-accent-glow active:scale-[0.99] transition-transform"
+            disabled={shareStep !== 'idle'}
+            className="flex items-center justify-center gap-2 bg-accent-fill text-accent-fg py-4 rounded-2xl font-bold text-sm shadow-accent-glow active:scale-[0.99] transition-transform disabled:opacity-70"
           >
             <Share2 className="w-4 h-4" />
-            Partager l&apos;affiche
+            {shareStep === 'idle' && 'Partager'}
+            {shareStep === 'loading' && 'Chargement…'}
+            {shareStep === 'image' && '2/2 — Affiche →'}
+            {shareStep === 'done' && '✓ Envoyé !'}
           </button>
         )}
       </div>
 
-      {shareHint && (
-        <p className="text-center text-xs text-accent animate-pulse">
-          Message copié — colle-le en légende dans Snapchat 👆
+      {shareStep === 'image' && (
+        <p className="text-center text-xs text-accent">
+          Texte envoyé — maintenant partage l&apos;affiche 👆
         </p>
       )}
     </div>
