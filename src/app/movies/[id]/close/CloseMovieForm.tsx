@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { closeMovieAction } from './actions'
 import { Clock, Check, Trophy, Users } from 'lucide-react'
 import { clsx, type ClassValue } from 'clsx'
@@ -11,6 +12,7 @@ function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)) }
 interface Showtime { id: string; label: string; voteCount: number }
 
 export default function CloseMovieForm({ movieId, showtimes, participantCount }: { movieId: string; showtimes: Showtime[]; participantCount: number }) {
+  const router = useRouter()
   const sorted = [...showtimes].sort((a, b) => b.voteCount - a.voteCount)
   const [selectedId, setSelectedId] = useState<string>(sorted[0]?.id ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -23,7 +25,7 @@ export default function CloseMovieForm({ movieId, showtimes, participantCount }:
     setError(null)
     const result = await closeMovieAction(movieId, selectedId)
     if (result?.error) { setError(result.error); setLoading(false) }
-    else window.location.href = `/movies/${movieId}`
+    else router.push(`/movies/${movieId}`)
   }
 
   return (

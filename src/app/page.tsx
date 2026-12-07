@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
 import DeleteMovieButton from "@/components/movies/DeleteMovieButton";
@@ -28,30 +29,24 @@ export default async function Home({
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_admin, pseudo, avatar_url")
-    .eq("id", user.id)
-    .single();
-
-  const isAdmin = profile?.is_admin ?? false;
-  const pseudo = profile?.pseudo ?? "?";
-  const avatarUrl = profile?.avatar_url ?? null;
-
-  const tokenAvailable = await getTokenAvailability(supabase, user.id);
-
   const { all } = await searchParams;
   const showAll = all === "true";
 
-  const query = supabase
+  const moviesQuery = supabase
     .from("movies")
     .select("id, title, poster_url, status, token_owner_id")
     .order("created_at", { ascending: false });
 
-  const [{ data: movies }, { data: wishlist }] = await Promise.all([
-    showAll ? query : query.contains("participant_ids", [user.id]),
+  const [{ data: profile }, tokenAvailable, { data: movies }, { data: wishlist }] = await Promise.all([
+    supabase.from("profiles").select("is_admin, pseudo, avatar_url").eq("id", user.id).single(),
+    getTokenAvailability(supabase, user.id),
+    showAll ? moviesQuery : moviesQuery.contains("participant_ids", [user.id]),
     supabase.from("wishlist").select("id, tmdb_id, title, poster_url").order("created_at", { ascending: false }),
   ]);
+
+  const isAdmin = profile?.is_admin ?? false;
+  const pseudo = profile?.pseudo ?? "?";
+  const avatarUrl = profile?.avatar_url ?? null;
 
   const movieList = movies ?? [];
   const wishlistItems = wishlist ?? [];
@@ -72,26 +67,26 @@ export default async function Home({
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0 w-full md:w-auto">
-            <a href="/propose" className="flex-1 md:flex-none">
+            <Link href="/propose" className="flex-1 md:flex-none">
               <Button variant="ghost" className="w-full">
                 <Megaphone className="w-4 h-4" />
                 Proposer
               </Button>
-            </a>
+            </Link>
             {isAdmin && (
               <>
-                <a href="/wishlist" className="flex-1 md:flex-none">
+                <Link href="/wishlist" className="flex-1 md:flex-none">
                   <Button variant="ghost" className="w-full">
                     <Bookmark className="w-4 h-4" />
                     À voir
                   </Button>
-                </a>
-                <a href="/movies/new" className="flex-1 md:flex-none">
+                </Link>
+                <Link href="/movies/new" className="flex-1 md:flex-none">
                   <Button variant="primary" className="w-full">
                     <Plus className="w-4 h-4" />
                     Ajouter
                   </Button>
-                </a>
+                </Link>
               </>
             )}
           </div>
@@ -114,11 +109,11 @@ export default async function Home({
               </p>
             </div>
             {isAdmin && showAll && (
-              <a href="/movies/new">
+              <Link href="/movies/new">
                 <Button variant="primary" size="lg" className="w-auto px-6">
                   Organiser une séance
                 </Button>
-              </a>
+              </Link>
             )}
           </div>
         ) : (
@@ -131,7 +126,7 @@ export default async function Home({
               }
               return (
                 <div key={movie.id} className="relative group h-[104px] rounded-2xl2 bg-surface overflow-hidden shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] active:scale-[0.99] transition-transform">
-                  <a href={`/movies/${movie.id}`} className="absolute inset-0 flex items-stretch text-ink">
+                  <Link href={`/movies/${movie.id}`} className="absolute inset-0 flex items-stretch text-ink">
                     <div className="relative w-[76px] flex-shrink-0 m-2.5 rounded-xl overflow-hidden bg-surface-raised shadow-lg">
                       {movie.poster_url ? (
                         <Image src={getPosterUrl(movie.poster_url, 'w200')!} alt={movie.title} fill sizes="76px" priority className="object-cover" />
@@ -146,7 +141,7 @@ export default async function Home({
                       <h3 className="font-bold text-base text-ink leading-snug line-clamp-2 pr-6">{movie.title}</h3>
                       <p className="text-xs text-ink-faint">Voir les votes →</p>
                     </div>
-                  </a>
+                  </Link>
                   {isAdmin && (
                     <div className="absolute top-2.5 right-2.5 z-10">
                       <DeleteMovieButton movieId={movie.id} movieTitle={movie.title} />
@@ -159,7 +154,7 @@ export default async function Home({
             {/* Wishlist */}
             {wishlistItems.map((item) => (
               <div key={item.id} className="relative group h-[104px] rounded-2xl2 bg-surface overflow-hidden shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] active:scale-[0.99] transition-transform">
-                <a href={`/movies/new?tmdbId=${item.tmdb_id}&wishlistId=${item.id}`} className="absolute inset-0 flex items-stretch text-ink">
+                <Link href={`/movies/new?tmdbId=${item.tmdb_id}&wishlistId=${item.id}`} className="absolute inset-0 flex items-stretch text-ink">
                   <div className="relative w-[76px] flex-shrink-0 m-2.5 rounded-xl overflow-hidden bg-surface-raised shadow-lg">
                     {item.poster_url ? (
                       <Image src={getPosterUrl(item.poster_url, 'w200')!} alt={item.title} fill sizes="76px" priority className="object-cover" />
@@ -174,7 +169,7 @@ export default async function Home({
                     <h3 className="font-bold text-base text-ink leading-snug line-clamp-2 pr-6">{item.title}</h3>
                     <p className="text-xs text-ink-faint">Lancer le vote →</p>
                   </div>
-                </a>
+                </Link>
                 {isAdmin && (
                   <div className="absolute top-2.5 right-2.5 z-10">
                     <DeleteMovieButton movieId={item.id} movieTitle={item.title} isWishlist />

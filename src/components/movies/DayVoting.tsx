@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
 import { Check, Users, Pencil, RotateCcw, Link } from 'lucide-react'
 import VoteStatusModal from './VoteStatusModal'
@@ -35,6 +36,7 @@ function formatDate(dateStr: string): string {
 }
 
 export default function DayVoting({ movieId, userId, isAdmin, participantCount, isParticipant }: DayVotingProps) {
+  const router = useRouter()
   const [days, setDays] = useState<AvailableDay[]>([])
   const [loading, setLoading] = useState(true)
   // Local pending selection (not yet confirmed)
@@ -242,7 +244,7 @@ export default function DayVoting({ movieId, userId, isAdmin, participantCount, 
             {copied ? 'Copié !' : 'Copier le lien du vote'}
           </button>
           <button
-            onClick={() => { window.location.href = `/movies/${movieId}/showtimes` }}
+            onClick={() => router.push(`/movies/${movieId}/showtimes`)}
             disabled={days.every(d => d.voterCount === 0)}
             className="w-full bg-accent-fill text-accent-fg py-4 rounded-2xl font-bold text-base shadow-accent-glow-lg active:scale-[0.99] transition-transform disabled:opacity-40 disabled:pointer-events-none"
           >

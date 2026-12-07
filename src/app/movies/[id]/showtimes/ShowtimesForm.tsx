@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { setShowtimesAction } from './actions'
 import { Plus, Trash2, Clock, Calendar } from 'lucide-react'
 
@@ -15,6 +16,7 @@ export default function ShowtimesForm({
   movieId: string
   tiedDates: TiedDate[]
 }) {
+  const router = useRouter()
   const allDates = tiedDates.map(d => d.date)
 
   const [selectedDays, setSelectedDays] = useState<string[]>(allDates)
@@ -95,7 +97,7 @@ export default function ShowtimesForm({
     setError(null)
     const result = await setShowtimesAction(movieId, entries)
     if (result?.error) { setError(result.error); setLoading(false) }
-    else window.location.href = `/movies/${movieId}`
+    else router.push(`/movies/${movieId}`)
   }
 
   if (noVotes) {

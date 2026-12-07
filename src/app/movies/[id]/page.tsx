@@ -23,23 +23,16 @@ export default async function MoviePage({ params }: { params: Promise<{ id: stri
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_admin, pseudo, avatar_url")
-    .eq("id", user.id)
-    .single();
+  const [{ data: profile }, { data: movie }] = await Promise.all([
+    supabase.from("profiles").select("is_admin, pseudo, avatar_url").eq("id", user.id).single(),
+    supabase.from("movies").select("id, title, poster_url, status, final_showtime_id, participant_ids, guests, token_owner_id").eq("id", id).single(),
+  ]);
+
+  if (!movie) notFound();
 
   const isAdmin = profile?.is_admin ?? false;
   const pseudo = profile?.pseudo ?? "?";
   const avatarUrl = profile?.avatar_url ?? null;
-
-  const { data: movie } = await supabase
-    .from("movies")
-    .select("id, title, poster_url, status, final_showtime_id, participant_ids, guests, token_owner_id")
-    .eq("id", id)
-    .single();
-
-  if (!movie) notFound();
 
   const isRing = !!movie.token_owner_id;
   const participantCount = (movie.participant_ids ?? []).length;
@@ -50,19 +43,12 @@ export default async function MoviePage({ params }: { params: Promise<{ id: stri
   let participants: string[] = [];
   const guests: string[] = movie.guests ?? [];
   if (movie.status === "closed" && movie.final_showtime_id) {
-    const { data: showtime } = await supabase
-      .from("showtimes")
-      .select("datetime, tag")
-      .eq("id", movie.final_showtime_id)
-      .single();
+    const [{ data: showtime }, { data: votes }] = await Promise.all([
+      supabase.from("showtimes").select("datetime, tag").eq("id", movie.final_showtime_id).single(),
+      supabase.from("time_votes").select("user_id").eq("showtime_id", movie.final_showtime_id).eq("available", true),
+    ]);
     finalDatetime = showtime?.datetime ?? null;
     finalShowtimeTag = (showtime as { datetime: string; tag: string | null } | null)?.tag ?? null;
-
-    const { data: votes } = await supabase
-      .from("time_votes")
-      .select("user_id")
-      .eq("showtime_id", movie.final_showtime_id)
-      .eq("available", true);
 
     const voterIds = (votes ?? []).map((v: any) => v.user_id).filter(Boolean);
     if (voterIds.length > 0) {

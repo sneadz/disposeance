@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ChevronLeft, Home } from 'lucide-react'
 import { getMovieDetails, getMovieVideos } from '@/lib/tmdb/api'
@@ -29,14 +30,14 @@ export default async function ProposeMoviePage({ params }: Props) {
       <header className="sticky top-0 z-10 bg-base/85 backdrop-blur-md shadow-[inset_0_-1px_0_rgba(255,255,255,0.07)] px-4 py-3">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <a href="/propose" className="p-1.5 text-ink-muted active:text-ink transition-colors">
+            <Link href="/propose" className="p-1.5 text-ink-muted active:text-ink transition-colors">
               <ChevronLeft className="w-5 h-5" />
-            </a>
+            </Link>
             <span className="text-base font-semibold">Proposer</span>
           </div>
-          <a href="/" className="p-1.5 text-ink-muted active:text-ink transition-colors">
+          <Link href="/" className="p-1.5 text-ink-muted active:text-ink transition-colors">
             <Home className="w-5 h-5" />
-          </a>
+          </Link>
         </div>
       </header>
 

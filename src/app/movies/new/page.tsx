@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Search, Plus, Calendar, Star, Check, ChevronLeft, ChevronRight, Film, Users, Zap } from 'lucide-react'
 import { searchMoviesAction, getProfilesAction, createQuickCardAction } from './actions'
 import { getMovieDetailsAction, removeFromWishlistAction } from '@/app/wishlist/actions'
@@ -36,6 +38,7 @@ function getWeekLabel(weekOffset: number): string {
 }
 
 export default function NewMoviePage() {
+  const router = useRouter()
   const [query, setQuery] = useState('')
   const [movies, setMovies] = useState<TmdbMovie[]>([])
   const [loadingSearch, setLoadingSearch] = useState(false)
@@ -128,7 +131,7 @@ export default function NewMoviePage() {
       if (result?.error) { setError(result.error); setSubmitting(false) }
       else {
         if (wishlistId) await removeFromWishlistAction(wishlistId)
-        window.location.href = '/'
+        router.push('/')
       }
     } catch (e) {
       setError(String(e)); setSubmitting(false)
@@ -145,7 +148,7 @@ export default function NewMoviePage() {
       setSubmittingQuick(false)
     } else {
       if (wishlistId) await removeFromWishlistAction(wishlistId)
-      window.location.href = `/movies/${result.movieId}`
+      router.push(`/movies/${result.movieId}`)
     }
   }
 
@@ -431,9 +434,9 @@ export default function NewMoviePage() {
       <header className="sticky top-0 z-10 bg-base/85 backdrop-blur-md shadow-[inset_0_-1px_0_rgba(255,255,255,0.07)] px-4 py-3">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <a href="/" className="p-1.5 text-ink-muted active:text-ink transition-colors">
+            <Link href="/" className="p-1.5 text-ink-muted active:text-ink transition-colors">
               <ChevronLeft className="w-5 h-5" />
-            </a>
+            </Link>
             <span className="text-base font-semibold">Nouvelle séance</span>
             {isToken && <RingBadge className="ml-auto" />}
           </div>

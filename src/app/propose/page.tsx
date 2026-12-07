@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { Search, Film, Calendar, Star, ChevronLeft } from 'lucide-react'
 import { searchMoviesForProposeAction } from './actions'
 import type { TmdbMovie } from '@/lib/tmdb/api'
@@ -27,9 +28,9 @@ export default function ProposePage() {
     <main className="min-h-screen bg-base text-ink">
       <header className="sticky top-0 z-10 bg-base/85 backdrop-blur-md shadow-[inset_0_-1px_0_rgba(255,255,255,0.07)] px-4 py-3">
         <div className="max-w-2xl mx-auto flex items-center gap-3">
-          <a href="/" className="p-1.5 text-ink-muted active:text-ink transition-colors">
+          <Link href="/" className="p-1.5 text-ink-muted active:text-ink transition-colors">
             <ChevronLeft className="w-5 h-5" />
-          </a>
+          </Link>
           <span className="text-base font-semibold">Proposer un film</span>
         </div>
       </header>
@@ -62,7 +63,7 @@ export default function ProposePage() {
 
         <div className="space-y-2">
           {movies.map(movie => (
-            <a
+            <Link
               key={movie.id}
               href={`/propose/${movie.id}`}
               className="flex items-stretch bg-surface-fill shadow-card rounded-2xl overflow-hidden active:scale-[0.99] transition-transform"
@@ -96,7 +97,7 @@ export default function ProposePage() {
                 </div>
                 <p className="mt-1.5 text-xs text-ink-muted line-clamp-2">{movie.overview}</p>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase-server'
 import { notFound, redirect } from 'next/navigation'
 import ShowtimesForm from './ShowtimesForm'
@@ -19,11 +20,11 @@ export default async function SelectShowtimesPage({ params }: { params: Promise<
   const { data: profile } = await supabase.from('profiles').select('is_admin').eq('id', user.id).single()
   if (!profile?.is_admin) redirect(`/movies/${movieId}`)
 
-  const { data: movie } = await supabase.from('movies').select('id, title, status').eq('id', movieId).single()
+  const [{ data: movie }, { data: dayVotes }] = await Promise.all([
+    supabase.from('movies').select('id, title, status').eq('id', movieId).single(),
+    supabase.from('day_votes').select('date').eq('movie_id', movieId).eq('available', true),
+  ])
   if (!movie) notFound()
-
-  const { data: dayVotes } = await supabase
-    .from('day_votes').select('date').eq('movie_id', movieId).eq('available', true)
 
   const counts: Record<string, number> = {}
   for (const v of dayVotes ?? []) counts[v.date] = (counts[v.date] ?? 0) + 1
@@ -41,9 +42,9 @@ export default async function SelectShowtimesPage({ params }: { params: Promise<
     <main className="min-h-screen bg-base text-ink">
       <header className="sticky top-0 z-10 bg-base/85 backdrop-blur-md shadow-[inset_0_-1px_0_rgba(255,255,255,0.07)] px-4 py-3">
         <div className="max-w-2xl mx-auto flex items-center gap-3">
-          <a href={`/movies/${movieId}`} className="p-1.5 text-ink-muted active:text-ink transition-colors">
+          <Link href={`/movies/${movieId}`} className="p-1.5 text-ink-muted active:text-ink transition-colors">
             <ChevronLeft className="w-5 h-5" />
-          </a>
+          </Link>
           <div>
             <p className="text-base font-semibold leading-none">Saisie des horaires</p>
             <p className="text-xs text-ink-muted mt-0.5">{movie.title}</p>

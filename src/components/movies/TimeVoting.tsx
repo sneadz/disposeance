@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
 import { Check, Users, Pencil, RotateCcw, Link } from 'lucide-react'
 import { clsx, type ClassValue } from 'clsx'
@@ -40,6 +41,7 @@ function formatShowtime(datetimeStr: string): { timeLabel: string; dateLabel: st
 }
 
 export default function TimeVoting({ movieId, userId, isAdmin, participantCount, isParticipant }: TimeVotingProps) {
+  const router = useRouter()
   const [showtimes, setShowtimes] = useState<Showtime[]>([])
   const [loading, setLoading] = useState(true)
   const [pending, setPending] = useState<Set<string>>(new Set())
@@ -275,7 +277,7 @@ export default function TimeVoting({ movieId, userId, isAdmin, participantCount,
             {copied ? 'Copié !' : 'Copier le lien du vote'}
           </button>
           <button
-            onClick={() => { window.location.href = `/movies/${movieId}/close` }}
+            onClick={() => router.push(`/movies/${movieId}/close`)}
             disabled={showtimes.every(st => st.voterCount === 0)}
             className="w-full bg-accent-fill text-accent-fg py-4 rounded-2xl font-bold text-base shadow-accent-glow-lg active:scale-[0.99] transition-transform disabled:opacity-40 disabled:pointer-events-none"
           >
