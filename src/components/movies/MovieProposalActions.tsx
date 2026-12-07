@@ -16,19 +16,29 @@ interface Props {
 
 export default function MovieProposalActions({ title, overview, posterPath, releaseYear, releaseDate, trailerKey }: Props) {
   const [copied, setCopied] = useState(false)
+  const [shareHint, setShareHint] = useState(false)
   const [expanded, setExpanded] = useState(false)
 
-  const handleCopy = async () => {
+  const buildMessage = () => {
     const lines = [`📆 ${title} sort le ${releaseDate}`]
     if (trailerKey) lines.push(`🎬 Bande-annonce : https://youtube.com/watch?v=${trailerKey}`)
     lines.push(`🗳️ Votez sur l'affiche`)
-    await navigator.clipboard.writeText(lines.join('\n'))
+    return lines.join('\n')
+  }
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(buildMessage())
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
 
   const handleShare = async () => {
     if (!posterPath) return
+
+    await navigator.clipboard.writeText(buildMessage())
+    setShareHint(true)
+    setTimeout(() => setShareHint(false), 6000)
+
     const posterUrl = getPosterUrl(posterPath, 'w500')!
     const proxyUrl = `/api/image-proxy?url=${encodeURIComponent(posterUrl)}`
     const response = await fetch(proxyUrl)
@@ -107,6 +117,12 @@ export default function MovieProposalActions({ title, overview, posterPath, rele
           </button>
         )}
       </div>
+
+      {shareHint && (
+        <p className="text-center text-xs text-accent animate-pulse">
+          Message copié — colle-le en légende dans Snapchat 👆
+        </p>
+      )}
     </div>
   )
 }
